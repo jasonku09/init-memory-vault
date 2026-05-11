@@ -1,0 +1,38 @@
+<!-- BEGIN:memory-vault-wiring (managed by init-memory-vault skill) -->
+
+## Memory vault
+
+Personal memory vault at `{{VAULT_PATH}}/` — plain markdown files the user owns, scaffolded by the `init-memory-vault` skill. The vault's `CLAUDE.md` has the full schema.
+
+At the start of every session, read:
+- `{{VAULT_PATH}}/index.md` — the always-on identity / mission / active projects / working preferences block. Most session-start questions about the user are answered here without reading anything else.
+
+Follow `[[wikilinks]]` from `index.md` into specific files when the topic warrants going deeper.
+
+### Cross-project memory routing
+
+When the user shares a durable fact (something true regardless of which codebase you're in), route it to the vault rather than per-project memory:
+
+| Memory scope | Where it goes |
+|---|---|
+| Tactical, project-local ("we're using library X here," "current bug is in module Y") | `~/.claude/projects/<project>/memory/` (Claude's auto-memory, default behavior) |
+| Cross-project / durable (true regardless of codebase) | The memory vault, per the routing below |
+
+**By memory type:**
+
+| Memory type | File |
+|---|---|
+| `user` (identity, role, goals, knowledge) | `{{VAULT_PATH}}/About me.md` |
+| `feedback` (how the user wants Claude to work — style, conventions, tools) | `{{VAULT_PATH}}/Working preferences.md` |
+| `project` (a cross-project initiative — career goal, ongoing learning track) | `{{VAULT_PATH}}/projects/<Name>/README.md` |
+| Mission-level (3-year goal, driving aim) | `{{VAULT_PATH}}/Mission.md` |
+| Values, principles, frameworks, mantras | `{{VAULT_PATH}}/Values.md` |
+| Thinker / hero / influence the user draws from | `{{VAULT_PATH}}/people/<Name>.md` |
+
+**Write discipline:**
+- Append, don't overwrite.
+- `About me.md` and `Working preferences.md` are tagged `memory-source` — keep them in short bullets so the nightly sync folds them into `index.md`'s top block cleanly.
+- Pick one home per fact. Don't duplicate.
+- When in doubt: *"would this matter in a completely different codebase?"* — yes → vault; no → project memory.
+
+<!-- END:memory-vault-wiring -->

@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  launchd plist template for nightly sync of a memory vault scaffolded by init-memory-vault.
+
+  Writes:
+    - <vault>/projects/<project>/<date>_status.md (one per active (date, project) pair)
+    - <vault>/index.md (top context block + TOC refresh)
+
+  To use:
+    1. Render the plist:
+         SKILL_DIR="$HOME/.claude/skills/init-memory-vault"
+         sed -e "s|{{VAULT_PATH}}|/path/to/your/vault|g" \
+             -e "s|{{SCRIPT_PATH}}|$SKILL_DIR/scripts/sync-memory-vault.py|g" \
+             -e "s|{{HOME}}|$HOME|g" \
+             "$SKILL_DIR/scripts/com.user.memory-vault-sync.plist.tmpl" \
+             > ~/Library/LaunchAgents/com.user.memory-vault-sync.plist
+    2. Bootstrap:
+         launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.user.memory-vault-sync.plist
+
+  Run once on demand: launchctl kickstart -k gui/$(id -u)/com.user.memory-vault-sync
+  Uninstall:          launchctl bootout gui/$(id -u)/com.user.memory-vault-sync
+                       rm ~/Library/LaunchAgents/com.user.memory-vault-sync.plist
+-->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.user.memory-vault-sync</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/usr/bin/env</string>
+        <string>python3</string>
+        <string>{{SCRIPT_PATH}}</string>
+        <string>--vault</string>
+        <string>{{VAULT_PATH}}</string>
+        <string>--lookback</string>
+        <string>14</string>
+    </array>
+
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+    </dict>
+
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Hour</key>
+        <integer>3</integer>
+        <key>Minute</key>
+        <integer>0</integer>
+    </dict>
+
+    <key>StandardOutPath</key>
+    <string>{{HOME}}/Library/Logs/memory-vault-sync.log</string>
+
+    <key>StandardErrorPath</key>
+    <string>{{HOME}}/Library/Logs/memory-vault-sync.err.log</string>
+
+    <key>RunAtLoad</key>
+    <false/>
+</dict>
+</plist>
